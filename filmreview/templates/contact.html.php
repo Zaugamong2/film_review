@@ -2,9 +2,9 @@
 <p>Questions about a review or the site? Send a message and the administrator will reply by email.</p>
 
 <?php if ($sent === 1): ?>
-    <div class="notice" role="status"><p>Thank you. Your message has been sent to the administrator.</p></div>
+    <div class="notice" role="status"><p>Thank you for contacting us. We will reply to you shortly.</p></div>
 <?php elseif ($sent === 2): ?>
-    <div class="notice" role="status"><p>Thank you. Your message was saved for the administrator.</p></div>
+    <div class="notice" role="status"><p>Thank you for contacting us. We will reply to you shortly.</p></div>
 <?php endif; ?>
 
 <?php if (!empty($errors)): ?>

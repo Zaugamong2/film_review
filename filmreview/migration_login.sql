@@ -7,5 +7,5 @@ CREATE TABLE IF NOT EXISTS user (
   password_hash VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
 -- Demo login: demo@example.com / ReelDemo2026!
-INSERT INTO user (name, email, password_hash) VALUES ('Demo User','demo@example.com','"""+H+"""');
+INSERT INTO user (name, email, password_hash) VALUES ('Demo User','demo@example.com','$2y$10$S2CSVrhLi7SOU2V9hhFuqulzQmOA7xmhW5KHilj4Jm7jwUDg55DZu');
 -- If you ran the earlier login update, reviewer has an unused password_hash column. It is harmless; ignore it.

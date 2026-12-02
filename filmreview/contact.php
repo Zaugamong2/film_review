@@ -28,12 +28,23 @@ try {
 
             // Remove line breaks from the name so it cannot inject extra mail headers.
             $safeName = str_replace(["\r", "\n"], ' ', $values['name']);
+
+            // Email to the administrator. Reply-To is the visitor, so pressing Reply answers them.
             $subject = SITE_NAME . ' contact form: ' . $safeName;
             $body = "From: $safeName <{$values['email']}>\r\n\r\n" . $values['message'];
-            $headers = 'Reply-To: ' . $values['email'];
 
-            // mail() often fails on a local XAMPP install, so the message is always stored too.
-            $emailed = @mail(ADMIN_EMAIL, $subject, $body, $headers) ? 1 : 0;
+            // The message is always stored too, so nothing is lost if the mail server is down.
+            $emailed = sendMail(ADMIN_EMAIL, $subject, $body, $values['email']) ? 1 : 0;
+
+            // Auto-reply to the visitor. If it fails the visitor still sees the thank-you (the message is saved).
+            sendMail(
+                $values['email'],
+                'Thank you for contacting ' . SITE_NAME,
+                "Hello $safeName,\r\n\r\n"
+                . "Thank you for contacting us. We have received your message and we will reply to you shortly.\r\n\r\n"
+                . "Your message:\r\n" . $values['message'] . "\r\n\r\n"
+                . "Regards,\r\n" . SITE_NAME
+            );
 
             $sql = 'INSERT INTO contact_message SET
                 name = :name, email = :email, message = :message, sentdate = NOW(), emailed = :emailed';
@@ -43,7 +54,7 @@ try {
                 ':message' => $values['message'],
                 ':emailed' => $emailed,
             ]);
-            redirect('contact.php?sent=' . ($emailed ? 1 : 2));
+            redirect('contact.php?sent=' . ($emailed ? 1 : 2)); // 1 = admin emailed, 2 = saved only
         }
     }
 

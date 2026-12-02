@@ -129,3 +129,40 @@ function deletePosterFile($filename)
         }
     }
 }
+
+/**
+ * Send an email through SMTP (PHPMailer). Returns true on success, false on failure.
+ * The failure reason is written to the PHP error log.
+ */
+function sendMail($to, $subject, $body, $replyTo = null)
+{
+    require_once __DIR__ . '/phpmailer/Exception.php';
+    require_once __DIR__ . '/phpmailer/PHPMailer.php';
+    require_once __DIR__ . '/phpmailer/SMTP.php';
+
+    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        $mail->isSMTP();
+        $mail->Host = SMTP_HOST;
+        $mail->SMTPAuth = true;
+        $mail->Username = SMTP_USER;
+        $mail->Password = SMTP_PASS;
+        $mail->SMTPSecure = SMTP_SECURE;
+        $mail->Port = SMTP_PORT;
+        $mail->Timeout = 10;
+        $mail->CharSet = 'UTF-8';
+
+        $mail->setFrom(SMTP_USER, SITE_NAME); // Gmail only accepts its own address as the sender
+        $mail->addAddress($to);
+        if ($replyTo) {
+            $mail->addReplyTo($replyTo);
+        }
+        $mail->Subject = $subject;
+        $mail->Body = $body;
+        $mail->send();
+        return true;
+    } catch (Throwable $e) {
+        error_log('Mail error: ' . $mail->ErrorInfo . ' | ' . $e->getMessage());
+        return false;
+    }
+}
